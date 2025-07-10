@@ -1,127 +1,137 @@
 # パワーレベル算出アルゴリズム
 
 ## 概要
-GitHubユーザーの活動データを総合的に分析し、プログラミングスキルを数値化するアルゴリズムです。
+GitHubユーザーの活動データを総合的に分析し、戦闘力として数値化するアルゴリズムです。
 
-## 算出要素
+## 基本ポイント
 
-### 基本スコア
-| 項目 | 係数 | 説明 |
-|------|------|------|
-| public_repos | ×100 | 公開リポジトリ数 |
-| originalRepos | ×200 | オリジナルリポジトリ数（フォーク除く） |
-| totalStars | ×50 | 獲得スター数の合計 |
-| followers | ×30 | フォロワー数 |
-| following | ×5 | フォロー数 |
+| 項目 | ポイント | 説明 |
+|------|----------|------|
+| オリジナルリポジトリ | ×500 | フォークではないリポジトリ |
+| 総リポジトリ数 | ×50 | 全リポジトリ数 |
+| スター獲得数 | ×100 | 各スター |
+| フォーク数 | ×200 | 各フォーク |
+| フォロワー数 | ×50 | 各フォロワー |
+| フォロー数 | ×10 | 各フォロー |
+| Gist数 | ×500 | 各Gist |
 
-### 活動スコア
-| 項目 | 係数 | 説明 |
-|------|------|------|
-| totalForks | ×40 | フォーク数の合計 |
-| totalWatchers | ×20 | ウォッチャー数の合計 |
-| commits | ×10 | コミット数（30日間） |
-| pullRequests | ×100 | プルリクエスト数（30日間） |
-| issues | ×50 | Issue作成数（30日間） |
-| recentContributions | ×20 | 最近の貢献度（30日間） |
+## アカウント年齢ボーナス
 
-### 技術スコア
-| 項目 | 係数 | 説明 |
-|------|------|------|
-| languages.length | ×1000 | 使用言語数 |
-| accountAge | ×1000 | アカウント年数 |
-| public_gists | ×50 | 公開Gist数 |
+| 年数 | ボーナス | 備考 |
+|------|----------|------|
+| 1年以上 | +5,000 | |
+| 3年以上 | +10,000 | 累積 |
+| 5年以上 | +20,000 | 累積 |
+| 10年以上 | +50,000 | 累積 |
 
-### ボーナススコア
-| 項目 | スコア | 条件 |
-|------|--------|------|
-| bio | +500 | プロフィール設定済み |
-| blog | +500 | ブログURL設定済み |
-| company | +1000 | 所属企業設定済み |
-| location | +300 | 所在地設定済み |
-| hireable | +2000 | 採用可能フラグ有効 |
+## 活動ポイント
 
-## 計算式
+| 項目 | 条件 | ポイント |
+|------|------|----------|
+| **コミット数** | | |
+| | 1,000以上 | +20,000 |
+| | 500以上 | +10,000 |
+| | 100以上 | +5,000 |
+| **プルリクエスト** | | |
+| | 500以上 | +15,000 |
+| | 100以上 | +7,500 |
+| | 50以上 | +3,000 |
+| **イシュー** | | |
+| | 500以上 | +10,000 |
+| | 100以上 | +5,000 |
+| | 50以上 | +2,000 |
 
-```typescript
-const power = 
-  (userData.public_repos * 100) +
-  (originalRepos * 200) +
-  (totalStars * 50) +
-  (userData.followers * 30) +
-  (userData.following * 5) +
-  (totalForks * 40) +
-  (totalWatchers * 20) +
-  (languageStats.length * 1000) +
-  (accountAge * 1000) +
-  (userData.public_gists * 50) +
-  (activityData.commits * 10) +
-  (activityData.pullRequests * 100) +
-  (activityData.issues * 50) +
-  (activityData.recentContributions * 20) +
-  bonusScore;
-```
+## コントリビューション（草）スコア ⭐最重要⭐
 
-## ランク判定
+| 項目 | 条件 | ポイント |
+|------|------|----------|
+| **年間総コントリビューション** | | |
+| | 1,000以上 | +100,000 |
+| | 500-999 | +50,000 |
+| | 300-499 | +30,000 |
+| | 100-299 | +15,000 |
+| | 50-99 | +5,000 |
+| **最長ストリーク** | | |
+| | 365日以上 | +50,000 |
+| | 100日以上 | +20,000 |
+| | 30日以上 | +10,000 |
+| **現在のストリーク** | | |
+| | 30日以上 | +10,000 |
+| | 7日以上 | +5,000 |
+| **週次活動** | | |
+| | 最頻値10回以上 | +20,000 |
+| | 最頻値5回以上 | +10,000 |
 
-### ランク一覧
-```typescript
-const determineRank = (powerLevel: number): string => {
-  if (powerLevel >= 1000000) return 'LEGENDARY DEVELOPER';
-  if (powerLevel >= 500000) return 'SUPER ELITE';
-  if (powerLevel >= 100000) return 'ELITE DEVELOPER';
-  if (powerLevel >= 50000) return 'SENIOR DEVELOPER';
-  if (powerLevel >= 10000) return 'DEVELOPER';
-  if (powerLevel >= 5000) return 'JUNIOR DEVELOPER';
-  return 'BEGINNER';
-};
-```
+## 技術多様性スコア
 
-### ランク分布
-| ランク | パワーレベル範囲 | 想定レベル |
-|--------|----------------|-----------|
-| LEGENDARY DEVELOPER | 1,000,000+ | 伝説級 |
-| SUPER ELITE | 500,000+ | 超エリート |
-| ELITE DEVELOPER | 100,000+ | エリート |
-| SENIOR DEVELOPER | 50,000+ | シニア |
-| DEVELOPER | 10,000+ | 一般 |
-| JUNIOR DEVELOPER | 5,000+ | ジュニア |
-| BEGINNER | 0-4,999 | 初心者 |
+| 項目 | 条件 | ポイント |
+|------|------|----------|
+| 言語数 | 5言語以上 | +10,000 |
+| | 3言語以上 | +5,000 |
+| 主要言語の実装量 | バイト数に基づく | 最大+50,000 |
+| フレームワーク使用 | React, Vue等 | 各+5,000 |
+| DevOpsツール | Docker, K8s等 | 各+3,000 |
+| テストツール | Jest, Pytest等 | 各+2,000 |
+| DB使用 | PostgreSQL等 | 各+2,000 |
 
-## 特殊能力判定
+## ランクシステム
 
-### 判定ロジック
-```typescript
-const determineSpecialAbility = (stats): string => {
-  if (stats.stars > 10000) return 'STAR COLLECTOR';
-  if (stats.followers > 5000) return 'INFLUENCER';
-  if (stats.languages[0]?.percentage > 80) return `${stats.languages[0].name} MASTER`;
-  if (stats.activity.recentContributions > 50) return 'HYPER ACTIVE';
-  if (stats.originalRepos > 50) return 'PROLIFIC CREATOR';
-  if (stats.accountAge > 10) return 'VETERAN';
-  if (stats.gists > 100) return 'GIST WIZARD';
-  return 'RISING TALENT';
-};
-```
+| ランク | 戦闘力 | 備考 |
+|--------|--------|------|
+| LEGENDARY | 1,000,000以上 | 伝説級 |
+| MYTHICAL | 500,000以上 | 神話級 |
+| ULTIMATE | 300,000以上 | 究極 |
+| MASTER | 200,000以上 | 達人 |
+| EXPERT | 150,000以上 | 熟練者 |
+| PROFESSIONAL | 100,000以上 | プロ |
+| ADVANCED | 70,000以上 | 上級者 |
+| INTERMEDIATE | 50,000以上 | 中級者 |
+| SKILLED | 30,000以上 | 熟練 |
+| REGULAR | 20,000以上 | 通常 |
+| BEGINNER | 10,000以上 | 初心者 |
+| NOVICE | 10,000未満 | 初学者 |
 
-### 特殊能力一覧
-| 能力名 | 条件 | 意味 |
-|-------|------|------|
-| STAR COLLECTOR | スター数 > 10,000 | スター獲得の達人 |
-| INFLUENCER | フォロワー数 > 5,000 | 影響力のある開発者 |
-| [言語] MASTER | 特定言語使用率 > 80% | 言語専門家 |
-| HYPER ACTIVE | 30日間活動 > 50 | 超活発な活動 |
-| PROLIFIC CREATOR | オリジナルリポジトリ > 50 | 多作なクリエイター |
-| VETERAN | アカウント年数 > 10年 | ベテラン開発者 |
-| GIST WIZARD | Gist数 > 100 | コードスニペットの魔術師 |
-| RISING TALENT | デフォルト | 期待の新星 |
+## 特殊能力（複数同時表示）
 
-## カスタマイズ
+### プログラミング言語系
+| 能力名 | 条件 |
+|--------|------|
+| POLYGLOT PROGRAMMER | 5言語以上を使用 |
+| [言語名] EXPERT | 特定言語が50%以上 |
+| FULL STACK | フロント＆バックエンド両方 |
 
-### 係数調整
-各項目の係数を変更してスコア重み付けを調整可能
+### 活動系
+| 能力名 | 条件 |
+|--------|------|
+| CODING MACHINE | 年間1,000コントリビューション以上 |
+| DAILY CODER | 30日以上の連続活動 |
+| OPEN SOURCE HERO | 10個以上のオリジナルリポジトリ |
+| COMMUNITY STAR | 1,000スター以上獲得 |
+| COLLABORATION MASTER | 100PR以上作成 |
 
-### 新規項目追加
-新しい評価軸を追加してより詳細な分析が可能
+### 技術系
+| 能力名 | 条件 |
+|--------|------|
+| DOCUMENTATION WIZARD | 充実したREADME |
+| TEST DRIVEN | テストフレームワーク使用 |
+| DEVOPS NINJA | Docker/K8s等を使用 |
+| ARCHITECT | 大規模リポジトリ管理 |
 
-### ランク追加
-新しいランクレンジを追加してより細かい評価が可能
+## GitHubトークンの効果
+
+| 取得可能データ | 効果 |
+|---------------|------|
+| プライベートリポジトリのコミット数 | より正確な活動量 |
+| 詳細なコントリビューションデータ | GraphQL APIで正確な統計 |
+| ライブラリ依存関係 | 技術スタックの深さを評価 |
+
+## ライブラリ分析対象
+
+| 言語 | 対象ファイル |
+|------|-------------|
+| JavaScript/TypeScript | package.json |
+| Python | requirements.txt, Pipfile, pyproject.toml |
+| Ruby | Gemfile |
+| Go | go.mod |
+| Rust | Cargo.toml |
+| Java | pom.xml |
